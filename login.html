@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTROPULSE | Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="icon" href="/favicon.png" sizes="32x32">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #000;
+      --card: #0a0a0a;
+      --border: rgba(255,255,255,0.12);
+      --border-active: rgba(255,255,255,0.6);
+      --text: #fff;
+      --muted: #888;
+      --accent: #fff;
+      --error: #ff4d4d;
+      --success: #3ddc84;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      z-index: 0;
+      animation: gridDrift 30s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      0% { transform: translate(0,0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    /* Glow orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      z-index: 0;
+      animation: orbFloat 8s ease-in-out infinite;
+    }
+    .orb-1 { width: 400px; height: 400px; background: #fff; top: -100px; left: -100px; animation-delay: 0s; }
+    .orb-2 { width: 300px; height: 300px; background: #aaa; bottom: -80px; right: -80px; animation-delay: -4s; }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(30px, 20px) scale(1.05); }
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      padding: 20px;
+    }
+
+    /* Logo */
+    .brand {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.6s ease;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      display: block;
+    }
+
+    .brand-tagline {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Card */
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      backdrop-filter: blur(20px);
+      animation: fadeUp 0.7s ease 0.1s both;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 2rem;
+      gap: 4px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: all 0.3s ease;
+      border: none;
+      background: transparent;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    /* Form */
+    .form { display: none; }
+    .form.active { display: block; animation: fadeUp 0.3s ease; }
+
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.8rem;
+    }
+
+    .field {
+      margin-bottom: 1.2rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 13px 14px 13px 40px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--border-active);
+      background: rgba(255,255,255,0.07);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.05);
+    }
+
+    .input-wrap input:focus + i,
+    .input-wrap input:focus ~ i {
+      color: #fff;
+    }
+
+    .input-wrap input::placeholder { color: #444; }
+
+    .eye-btn {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px;
+      transition: color 0.3s;
+    }
+
+    .eye-btn:hover { color: #fff; }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.02em;
+    }
+
+    .submit-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.1);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255,255,255,0.2); }
+    .submit-btn:hover::after { opacity: 1; }
+    .submit-btn:active { transform: translateY(0); }
+
+    .submit-btn.loading {
+      background: rgba(255,255,255,0.15);
+      color: #888;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Error / Success messages */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 1.2rem;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .alert.show { display: flex; }
+    .alert.error { background: rgba(255,77,77,0.12); border: 1px solid rgba(255,77,77,0.3); color: var(--error); }
+    .alert.success { background: rgba(61,220,132,0.12); border: 1px solid rgba(61,220,132,0.3); color: var(--success); }
+
+    /* Divider */
+    .divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 1.5rem 0 1rem;
+      position: relative;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    /* Admin link */
+    .admin-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .admin-link a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(255,255,255,0.3);
+      padding-bottom: 1px;
+      transition: border-color 0.3s;
+    }
+
+    .admin-link a:hover { border-color: #fff; }
+
+    /* Password strength */
+    .strength-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+      width: 0;
+    }
+
+    .back-home {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      animation: fadeUp 0.7s ease 0.3s both;
+    }
+
+    .back-home a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .back-home a:hover { color: #fff; }
+
+    @media (max-width: 480px) {
+      .auth-card { padding: 2rem 1.5rem; border-radius: 20px; }
+      .brand-logo { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="wrapper">
+    <div class="brand">
+      <span class="brand-logo">Astropulse</span>
+      <span class="brand-tagline">SMM Panel · Fast · Safe · Affordable</span>
+    </div>
+
+    <div class="auth-card">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="form active" id="loginForm">
+        <h2 class="form-title">Welcome back</h2>
+        <p class="form-subtitle">Sign in to access your SMM dashboard</p>
+
+        <div class="alert error" id="loginError">
+          <i class="fas fa-circle-exclamation"></i>
+          <span id="loginErrorMsg">Invalid credentials</span>
+        </div>
+
+        <div class="field">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password">
+            <button class="eye-btn" onclick="togglePass('loginPassword', this)" type="button">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button class="submit-btn" id="loginBtn" onclick="handleLogin()">
+          Sign In <i class="fas fa-arrow-right" style="margin-left:6px"></i>
+        </button>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div class="form" id="signupForm">
+        <h2 class="form-title">Create account</h2>
+        <p class="form-subtitle">Join Astropulse and start growing your social presence</p>
+
+        <div class="alert error" id="signupError">
+          <i class="fas fa-circle-exclamation"></i>
+          <span id="signupErrorMsg">Something went wrong</span>
+        </div>
+
+        <div class="alert success" id="signupSuccess">
+          <i class="fas fa-circle-check"></i>
+          <span>Account created! Redirecting to panel...</span>
+        </div>
+
+        <div class="field">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="signupPassword" placeholder="Min. 6 characters" autocomplete="new-password"
+              oninput="checkStrength(this.value)">
+            <button class="eye-btn" onclick="togglePass('signupPassword', this)" type="button">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+        </div>
+
+        <button class="submit-btn" id="signupBtn" onclick="handleSignup()">
+          Create Account <i class="fas fa-arrow-right" style="margin-left:6px"></i>
+        </button>
+      </div>
+
+      <div class="divider">or</div>
+      <div class="admin-link">
+        Admin? <a href="admin.html">Go to Admin Dashboard →</a>
+      </div>
+    </div>
+
+    <div class="back-home">
+      <a href="index.html"><i class="fas fa-arrow-left" style="margin-right:5px"></i> Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    const API = '';  // Empty = same origin. Set to 'http://localhost:5000' for local dev
+
+    // If already logged in, redirect
+    if (localStorage.getItem('smm_token')) {
+      window.location.href = 'panel.html';
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'signup'));
+      });
+      document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+      document.getElementById('signupForm').classList.toggle('active', tab === 'signup');
+    }
+
+    function togglePass(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+
+    function checkStrength(val) {
+      const fill = document.getElementById('strengthFill');
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const pct = (score / 5) * 100;
+      fill.style.width = pct + '%';
+      const colors = ['#ff4d4d','#ff944d','#ffd24d','#3ddc84','#00c98d'];
+      fill.style.background = colors[Math.min(score-1, 4)] || 'transparent';
+    }
+
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      btn.classList.toggle('loading', loading);
+      btn.disabled = loading;
+      if (loading) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Please wait...';
+    }
+
+    function showError(formPrefix, msg) {
+      const el = document.getElementById(formPrefix + 'Error');
+      document.getElementById(formPrefix + 'ErrorMsg').textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 4000);
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!email || !password) { showError('login', 'Please fill in all fields'); return; }
+
+      setLoading('loginBtn', true);
+
+      try {
+        const res = await fetch(API + '/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) { showError('login', data.error || 'Login failed'); setLoading('loginBtn', false); return; }
+
+        localStorage.setItem('smm_token', data.token);
+        localStorage.setItem('smm_user', JSON.stringify(data.user));
+
+        if (data.user?.isAdmin) {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'panel.html';
+        }
+      } catch {
+        showError('login', 'Cannot connect to server. Make sure backend is running.');
+        setLoading('loginBtn', false);
+      }
+    }
+
+    async function handleSignup() {
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+
+      if (!email || !password) { showError('signup', 'Please fill in all fields'); return; }
+      if (password.length < 6) { showError('signup', 'Password must be at least 6 characters'); return; }
+
+      setLoading('signupBtn', true);
+
+      try {
+        const res = await fetch(API + '/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) { showError('signup', data.error || 'Registration failed'); setLoading('signupBtn', false); return; }
+
+        localStorage.setItem('smm_token', data.token);
+        localStorage.setItem('smm_user', JSON.stringify(data.user));
+        document.getElementById('signupSuccess').classList.add('show');
+        setTimeout(() => window.location.href = 'panel.html', 1500);
+      } catch {
+        showError('signup', 'Cannot connect to server. Make sure backend is running.');
+        setLoading('signupBtn', false);
+      }
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const isLogin = document.getElementById('loginForm').classList.contains('active');
+        if (isLogin) handleLogin(); else handleSignup();
+      }
+    });
+  </script>
+</body>
+</html>

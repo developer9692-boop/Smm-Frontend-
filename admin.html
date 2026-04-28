@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTROPULSE | Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="icon" href="/favicon.png" sizes="32x32">
+  <script>
+    (function() {
+      const token = localStorage.getItem('smm_token');
+      const user = JSON.parse(localStorage.getItem('smm_user') || '{}');
+      if (!token || !user.isAdmin) { window.location.href = 'login.html'; }
+    })();
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #050505;
+      --sidebar: #0c0c0c;
+      --card: #111;
+      --card2: #161616;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #f0f0f0;
+      --muted: #666;
+      --muted2: #999;
+      --accent: #fff;
+      --green: #3ddc84;
+      --yellow: #ffd24d;
+      --red: #ff4d4d;
+      --blue: #4da6ff;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-logo {
+      padding: 1.8rem 1.5rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .sidebar-logo .admin-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--border2);
+      color: var(--muted2);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-top: 4px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      flex: 1;
+      padding: 1rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: var(--muted2);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-link i { width: 18px; text-align: center; font-size: 0.95rem; }
+
+    .nav-link:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    .nav-link.active { background: rgba(255,255,255,0.1); color: #fff; }
+
+    .sidebar-footer {
+      padding: 1rem 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      border: none;
+      background: none;
+      width: 100%;
+    }
+
+    .logout-btn:hover { background: rgba(255,77,77,0.1); }
+
+    /* ── Main ── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 60px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted2);
+    }
+
+    .topbar-user .avatar {
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: #fff;
+      border: 1px solid var(--border2);
+    }
+
+    .content {
+      padding: 2rem;
+      flex: 1;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Stats cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: border-color 0.3s;
+    }
+
+    .stat-card:hover { border-color: var(--border2); }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--muted2);
+      margin-top: 4px;
+    }
+
+    /* ── Section header ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .refresh-btn {
+      padding: 7px 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted2);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .refresh-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+    /* ── Table ── */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .data-table thead { background: var(--card2); }
+
+    .data-table th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted2);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    .data-table td.primary { color: var(--text); font-weight: 500; }
+
+    /* Status badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge.pending { background: rgba(255,210,77,0.12); color: var(--yellow); border: 1px solid rgba(255,210,77,0.2); }
+    .badge.processing { background: rgba(77,166,255,0.12); color: var(--blue); border: 1px solid rgba(77,166,255,0.2); }
+    .badge.completed { background: rgba(61,220,132,0.12); color: var(--green); border: 1px solid rgba(61,220,132,0.2); }
+    .badge.cancelled { background: rgba(255,77,77,0.12); color: var(--red); border: 1px solid rgba(255,77,77,0.2); }
+
+    /* Status select in table */
+    .status-select {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.82rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+
+    .empty i { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+      height: 16px;
+      width: 80%;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* ── Pricing editor ── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: border-color 0.3s;
+    }
+
+    .price-card:hover { border-color: var(--border2); }
+
+    .price-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .price-platform {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .platform-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .price-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .price-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .price-input {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .price-input:focus { border-color: rgba(255,255,255,0.4); }
+
+    .save-price-btn {
+      padding: 10px 16px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .save-price-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(255,255,255,0.15); }
+    .save-price-btn.saved { background: var(--green); color: #000; }
+
+    .price-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--card2);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.88rem;
+      color: var(--text);
+      z-index: 999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.green { border-color: rgba(61,220,132,0.4); color: var(--green); }
+    #toast.red { border-color: rgba(255,77,77,0.4); color: var(--red); }
+
+    /* Mobile sidebar toggle */
+    .mob-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .mob-toggle { display: block; }
+      .content { padding: 1.2rem; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .data-table { font-size: 0.82rem; }
+      .data-table th, .data-table td { padding: 10px 12px; }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-text">Astropulse</div>
+      <div class="admin-badge">Admin Panel</div>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-link active" onclick="showSection('overview')">
+        <i class="fas fa-chart-line"></i> Overview
+      </button>
+      <button class="nav-link" onclick="showSection('orders')">
+        <i class="fas fa-shopping-bag"></i> All Orders
+      </button>
+      <button class="nav-link" onclick="showSection('users')">
+        <i class="fas fa-users"></i> Users
+      </button>
+      <button class="nav-link" onclick="showSection('pricing')">
+        <i class="fas fa-tags"></i> Edit Pricing
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="mob-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <i class="fas fa-bars"></i>
+        </button>
+        <span class="topbar-title" id="topbarTitle">Overview</span>
+      </div>
+      <div class="topbar-user">
+        <div class="avatar"><i class="fas fa-user-shield"></i></div>
+        <span>murari9155</span>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ── OVERVIEW ── -->
+      <div class="section active" id="sectionOverview">
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value" id="statOrders">—</div>
+            <div class="stat-sub">All time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value" id="statUsers">—</div>
+            <div class="stat-sub">Registered</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" id="statPending" style="color:var(--yellow)">—</div>
+            <div class="stat-sub">Awaiting processing</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Revenue</div>
+            <div class="stat-value" id="statRevenue" style="color:var(--green)">—</div>
+            <div class="stat-sub">Total collected</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Recent Orders</div>
+          <button class="refresh-btn" onclick="loadOverview()"><i class="fas fa-rotate-right"></i> Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>User</th>
+                <th>Platform</th>
+                <th>Service</th>
+                <th>Qty</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="recentOrdersBody">
+              <tr><td colspan="8" class="empty"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── ALL ORDERS ── -->
+      <div class="section" id="sectionOrders">
+        <div class="section-header">
+          <div class="section-title">All Orders</div>
+          <button class="refresh-btn" onclick="loadOrders()"><i class="fas fa-rotate-right"></i> Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>User</th>
+                <th>Platform</th>
+                <th>Service</th>
+                <th>Link</th>
+                <th>Qty</th>
+                <th>Amount</th>
+                <th>TXN ID</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="allOrdersBody">
+              <tr><td colspan="10" class="empty"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── USERS ── -->
+      <div class="section" id="sectionUsers">
+        <div class="section-header">
+          <div class="section-title">All Users</div>
+          <button class="refresh-btn" onclick="loadUsers()"><i class="fas fa-rotate-right"></i> Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Email</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="3" class="empty"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── PRICING ── -->
+      <div class="section" id="sectionPricing">
+        <div class="section-header">
+          <div class="section-title">Edit Service Pricing</div>
+          <button class="refresh-btn" onclick="loadPricing()"><i class="fas fa-rotate-right"></i> Reload</button>
+        </div>
+        <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem;">
+          Changes are saved to the database and reflected instantly on the frontend panel.
+        </p>
+        <div class="pricing-grid" id="pricingGrid">
+          <div style="color:var(--muted);font-size:0.88rem;padding:1rem;text-align:center;">
+            <i class="fas fa-spinner fa-spin"></i> Loading services...
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const TOKEN = localStorage.getItem('smm_token');
+    const API = '';
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + TOKEN
+    };
+
+    // ── Navigation ──
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+      const titles = { overview: 'Overview', orders: 'All Orders', users: 'Users', pricing: 'Edit Pricing' };
+      document.getElementById('sectionO' + name.slice(1)).classList.add('active');
+      document.getElementById('topbarTitle').textContent = titles[name];
+
+      const btns = document.querySelectorAll('.nav-link');
+      const idx = ['overview','orders','users','pricing'].indexOf(name);
+      btns[idx].classList.add('active');
+
+      const loaders = { overview: loadOverview, orders: loadOrders, users: loadUsers, pricing: loadPricing };
+      loaders[name]();
+
+      // Close mobile sidebar
+      document.getElementById('sidebar').classList.remove('open');
+    }
+
+    // Fix section ID mismatch
+    document.getElementById('sectionO' + 'verview'.slice(0)).id = 'sectionOverview'; // already correct
+
+    function logout() {
+      localStorage.removeItem('smm_token');
+      localStorage.removeItem('smm_user');
+      window.location.href = 'login.html';
+    }
+
+    // ── Toast ──
+    function toast(msg, type = '') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'show ' + type;
+      setTimeout(() => el.className = '', 3000);
+    }
+
+    // ── Format helpers ──
+    function fmtDate(d) {
+      return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    }
+
+    function statusBadge(s) {
+      return `<span class="badge ${s}">${s}</span>`;
+    }
+
+    function truncate(str, n = 30) {
+      return str && str.length > n ? str.slice(0, n) + '…' : (str || '—');
+    }
+
+    // ── Load Overview ──
+    async function loadOverview() {
+      try {
+        const [oRes, uRes] = await Promise.all([
+          fetch(API + '/api/admin/orders', { headers }),
+          fetch(API + '/api/admin/users', { headers })
+        ]);
+        const orders = await oRes.json();
+        const users = await uRes.json();
+
+        if (!Array.isArray(orders)) { toast('Session expired. Please login again.', 'red'); return; }
+
+        const pending = orders.filter(o => o.status === 'pending').length;
+        const revenue = orders.reduce((s, o) => s + (o.amount || 0), 0);
+
+        document.getElementById('statOrders').textContent = orders.length;
+        document.getElementById('statUsers').textContent = users.length;
+        document.getElementById('statPending').textContent = pending;
+        document.getElementById('statRevenue').textContent = '₹' + revenue.toFixed(0);
+
+        const recent = orders.slice(0, 10);
+        const tbody = document.getElementById('recentOrdersBody');
+
+        if (!recent.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="empty"><i class="fas fa-inbox"></i><br>No orders yet</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = recent.map(o => `
+          <tr>
+            <td class="primary">${o.orderId}</td>
+            <td>${o.userEmail || '—'}</td>
+            <td>${capitalize(o.platform)}</td>
+            <td>${o.service}</td>
+            <td>${o.quantity?.toLocaleString()}</td>
+            <td style="color:var(--green)">₹${o.amount}</td>
+            <td>${statusBadge(o.status)}</td>
+            <td>${fmtDate(o.createdAt)}</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        toast('Failed to load data', 'red');
+      }
+    }
+
+    // ── Load All Orders ──
+    async function loadOrders() {
+      const tbody = document.getElementById('allOrdersBody');
+      tbody.innerHTML = `<tr><td colspan="10" class="empty"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>`;
+      try {
+        const res = await fetch(API + '/api/admin/orders', { headers });
+        const orders = await res.json();
+        if (!Array.isArray(orders)) { toast('Session expired', 'red'); return; }
+        if (!orders.length) {
+          tbody.innerHTML = `<tr><td colspan="10" class="empty"><i class="fas fa-inbox"></i><br>No orders yet</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = orders.map(o => `
+          <tr>
+            <td class="primary">${o.orderId}</td>
+            <td>${o.userEmail || '—'}</td>
+            <td>${capitalize(o.platform)}</td>
+            <td>${o.service}</td>
+            <td title="${o.link}"><a href="${o.link}" target="_blank" style="color:var(--blue);text-decoration:none;">${truncate(o.link, 25)}</a></td>
+            <td>${o.quantity?.toLocaleString()}</td>
+            <td style="color:var(--green)">₹${o.amount}</td>
+            <td style="font-family:monospace;font-size:0.82rem;">${o.transactionId || '—'}</td>
+            <td>
+              <select class="status-select" onchange="updateStatus('${o.orderId}', this.value)">
+                ${['pending','processing','completed','cancelled'].map(s =>
+                  `<option value="${s}" ${o.status===s?'selected':''}>${capitalize(s)}</option>`
+                ).join('')}
+              </select>
+            </td>
+            <td>${fmtDate(o.createdAt)}</td>
+          </tr>
+        `).join('');
+      } catch {
+        toast('Failed to load orders', 'red');
+      }
+    }
+
+    async function updateStatus(orderId, status) {
+      try {
+        const res = await fetch(API + '/api/admin/order-status', {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ orderId, status })
+        });
+        if (res.ok) toast(`✅ Order ${orderId} → ${status}`, 'green');
+        else toast('Failed to update', 'red');
+      } catch {
+        toast('Network error', 'red');
+      }
+    }
+
+    // ── Load Users ──
+    async function loadUsers() {
+      const tbody = document.getElementById('usersBody');
+      tbody.innerHTML = `<tr><td colspan="3" class="empty"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>`;
+      try {
+        const res = await fetch(API + '/api/admin/users', { headers });
+        const users = await res.json();
+        if (!Array.isArray(users)) { toast('Session expired', 'red'); return; }
+        if (!users.length) {
+          tbody.innerHTML = `<tr><td colspan="3" class="empty"><i class="fas fa-user-slash"></i><br>No users yet</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = users.map(u => `
+          <tr>
+            <td class="primary" style="font-family:monospace;font-size:0.82rem;">${u._id}</td>
+            <td>${u.email}</td>
+            <td>${fmtDate(u.createdAt)}</td>
+          </tr>
+        `).join('');
+      } catch {
+        toast('Failed to load users', 'red');
+      }
+    }
+
+    // ── Load & Edit Pricing ──
+    const defaultServices = [
+      { platform: 'instagram', name: 'Likes', pricePerThousand: 20 },
+      { platform: 'instagram', name: 'Followers', pricePerThousand: 40 },
+      { platform: 'instagram', name: 'Comments', pricePerThousand: 25 },
+      { platform: 'instagram', name: 'Views', pricePerThousand: 0.3 },
+      { platform: 'instagram', name: 'Shares', pricePerThousand: 3 },
+      { platform: 'facebook', name: 'Likes', pricePerThousand: 50 },
+      { platform: 'facebook', name: 'Followers', pricePerThousand: 50 },
+      { platform: 'facebook', name: 'Views', pricePerThousand: 10 },
+      { platform: 'twitter', name: 'Likes', pricePerThousand: 80 },
+      { platform: 'twitter', name: 'Retweets', pricePerThousand: 80 },
+      { platform: 'twitter', name: 'Followers', pricePerThousand: 80 },
+      { platform: 'twitter', name: 'Views', pricePerThousand: 5 },
+      { platform: 'telegram', name: 'Members', pricePerThousand: 45 },
+      { platform: 'telegram', name: 'Views', pricePerThousand: 5 },
+    ];
+
+    const platformColors = {
+      instagram: '#E1306C',
+      facebook: '#1877F2',
+      twitter: '#1DA1F2',
+      telegram: '#0088cc'
+    };
+
+    async function loadPricing() {
+      const grid = document.getElementById('pricingGrid');
+      grid.innerHTML = `<div style="color:var(--muted);font-size:0.88rem;padding:1rem;text-align:center;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>`;
+      try {
+        const res = await fetch(API + '/api/get-services');
+        const data = await res.json();
+        const services = data.services?.length ? data.services : defaultServices;
+        renderPricing(services);
+      } catch {
+        renderPricing(defaultServices);
+      }
+    }
+
+    function renderPricing(services) {
+      const grid = document.getElementById('pricingGrid');
+      grid.innerHTML = services.map(s => `
+        <div class="price-card">
+          <div class="price-card-header">
+            <div class="price-platform">
+              <div class="platform-dot" style="background:${platformColors[s.platform] || '#fff'}"></div>
+              <div>
+                <div class="price-name">${s.name}</div>
+                <div style="font-size:0.72rem;color:var(--muted);text-transform:capitalize">${s.platform}</div>
+              </div>
+            </div>
+            <i class="fab fa-${s.platform === 'twitter' ? 'twitter' : s.platform === 'telegram' ? 'telegram-plane' : s.platform === 'facebook' ? 'facebook-f' : 'instagram'}" 
+               style="color:${platformColors[s.platform] || '#fff'};font-size:1.1rem;opacity:0.7"></i>
+          </div>
+          <div class="price-input-row">
+            <input class="price-input" type="number" step="0.01" min="0"
+              id="price_${s.platform}_${s.name}"
+              value="${s.pricePerThousand}"
+              placeholder="Price per 1000">
+            <button class="save-price-btn" 
+              id="savebtn_${s.platform}_${s.name}"
+              onclick="savePrice('${s.platform}', '${s.name}')">
+              Save
+            </button>
+          </div>
+          <div class="price-sub">₹ per 1,000 units</div>
+        </div>
+      `).join('');
+    }
+
+    async function savePrice(platform, name) {
+      const input = document.getElementById(`price_${platform}_${name}`);
+      const btn = document.getElementById(`savebtn_${platform}_${name}`);
+      const price = parseFloat(input.value);
+
+      if (isNaN(price) || price < 0) { toast('Enter a valid price', 'red'); return; }
+
+      btn.textContent = '...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(API + '/api/update-price', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ platform, name, pricePerThousand: price })
+        });
+
+        if (res.ok) {
+          btn.textContent = '✓ Saved';
+          btn.classList.add('saved');
+          toast(`✅ ${capitalize(platform)} ${name} → ₹${price}/1K`, 'green');
+          setTimeout(() => { btn.textContent = 'Save'; btn.classList.remove('saved'); btn.disabled = false; }, 2000);
+        } else {
+          toast('Failed to save', 'red');
+          btn.textContent = 'Save';
+          btn.disabled = false;
+        }
+      } catch {
+        toast('Network error', 'red');
+        btn.textContent = 'Save';
+        btn.disabled = false;
+      }
+    }
+
+    function capitalize(s) {
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+    }
+
+    // ── Init ──
+    loadOverview();
+  </script>
+</body>
+</html>
